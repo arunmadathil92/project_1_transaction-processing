@@ -1,10 +1,10 @@
-#include "storage/impl/NaiveKVStore.h"
+#include "storage/impl/ConcurrentKVStore.h"
 #include "system/EchoMessageHandler.h"
 #include "system/Logger.h"
 #include "system/TransactionMessageHandler.h"
 #include "system/maelstrom.h"
 #include "transactions/TransactionServer.h"
-#include "transactions/impl/SerialScheduler.h"
+#include "transactions/impl/ParallelScheduler.h"
 
 auto
 main() -> int
@@ -14,13 +14,10 @@ main() -> int
     node.registerMessageHandler(std::make_unique<system::EchoMessageHandler>());
     logger::info("Startup");
 
-    /* TODO
-     * please initialize your key-value store and scheduler here e.g. replace
-     * serial scheduler and naive store for a starter
-     */
+    /* Initialize the concurrent KV store and the parallel scheduler here */
     auto scheduler = transactions::TransactionManager::makeTransactionManager<
-        transactions::impl::SerialScheduler>(
-        storage::KVStore::makeKVStore<storage::impl::NaiveKVStore>(),
+        transactions::impl::ParallelScheduler>(
+        storage::KVStore::makeKVStore<storage::impl::ConcurrentKVStore>(),
         transactions::TransactionServer::makeTransactionServer());
 
     node.registerMessageHandler(
